@@ -1,0 +1,12 @@
+[package]
+name = "control-tower-core"
+version = "0.1.0"
+description = "The sound engine of Control Tower, with no plugin code"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]

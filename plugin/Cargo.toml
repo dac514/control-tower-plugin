@@ -1,0 +1,32 @@
+[package]
+name = "control-tower"
+version = "0.1.0"
+description = "Control Tower, the dub sound system mixer of Talawa.fm, as a CLAP and VST3 effect"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+nice-plug = { version = "0.4.2", default-features = false, features = [
+    "editor",
+    "vst3",
+    "tracing-subscriber",
+    "assert_process_allocs",
+] }
+nice-plug-egui = "0.6.0"
+egui = { version = "0.37.0", features = ["default_fonts"] }
+hound = "3.5"
+control-tower-core = { path = "../core" }
+dirs = "7"
+sys-locale = "0.3"
+resvg = { version = "0.51", default-features = false }
+
+[dev-dependencies]
+egui_kittest = { version = "0.37.0", features = ["wgpu"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
