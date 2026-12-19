@@ -215,6 +215,13 @@ impl View {
         View { about_open: true, about: about::About::with_list(list), ..View::default() }
     }
 
+    /// Drop the textures. Each window that opens has an egui context of its own, and a texture of
+    /// the last window does not exist in the new one. The next frame makes them again.
+    pub fn forget_textures(&mut self) {
+        self.grain = None;
+        self.about.forget_logo();
+    }
+
     pub fn show(&mut self, ui: &mut Ui, model: &Model) -> Vec<Action> {
         let strings = model.lang.strings();
         let names = &strings.labels;
