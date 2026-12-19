@@ -63,6 +63,11 @@ impl About {
     pub fn with_list(list_open: bool) -> Self {
         About { logo: None, list_open }
     }
+
+    /// Drop the texture of the logo, which belongs to the egui context of the last window.
+    pub fn forget_logo(&mut self) {
+        self.logo = None;
+    }
 }
 
 /// What the user did in the dialogue this frame.

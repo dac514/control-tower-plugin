@@ -301,6 +301,8 @@ impl NiceEguiApp for TowerEditor {
         _frame: &mut nice_plug_egui::Frame,
     ) -> Result<(), nice_plug_egui::baseview::HandlerError> {
         crate::view::theme::install(&egui_ctx);
+        // The textures of the last window belong to its context, which is gone.
+        self.view.forget_textures();
         self.gui = Some(nice_gui_ctx);
         // Another window of the plugin may have changed the language since this one last closed.
         self.lang = prefs::language();
