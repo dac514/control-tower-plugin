@@ -126,6 +126,9 @@ it does. This file holds only what they do not say.
 - A debug build aborts the process when `process()` allocates, and that stops the host too. A
   release build does not check. `cargo xtask bundle control-tower` without `--release` makes a
   debug bundle, which finds an allocation that the tests miss.
+- On Linux, baseview takes the scale of the window from `Xft.dpi`, but the host asks for the size
+  before the window opens. `window_size::TowerWindow` reads `Xft.dpi` too and reports the size
+  at that scale. Without it, a host on a desktop at 200 % cuts off half of the tower.
 - A link in the about dialogue opens through `ctx.open_url`. `egui-baseview` handles it with the
   `open` crate, so the plugin needs no code of its own for the browser.
 - The release build has no signature from an Apple developer certificate. The README gives the

@@ -11,11 +11,12 @@ pub mod params;
 pub mod prefs;
 pub mod presets;
 pub mod view;
+pub mod window_size;
 
 use control_tower_core::crash::Sample;
 use control_tower_core::{Engine, State};
 use nice_plug::{editor::dpi::LogicalSize, prelude::*};
-use nice_plug_egui::{EguiEditor, EguiEditorState, EguiNiceSettings, RepaintNotifier};
+use nice_plug_egui::{EguiEditorState, EguiNiceSettings, RepaintNotifier};
 use params::TowerParams;
 use std::num::NonZeroU32;
 use std::sync::Arc;
@@ -174,7 +175,7 @@ impl Plugin for ControlTower {
     ];
     const SAMPLE_ACCURATE_AUTOMATION: bool = true;
 
-    type Editor = EguiEditor<editor::TowerEditor>;
+    type Editor = window_size::TowerWindow;
     type SysExMessage = ();
     type BackgroundTask = ();
 
@@ -183,12 +184,13 @@ impl Plugin for ControlTower {
     }
 
     fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Self::Editor> {
-        nice_plug_egui::create_egui_editor(
+        let inner = nice_plug_egui::create_egui_editor(
             self.editor_state.clone(),
             self.repaint_notifier.clone(),
             EguiNiceSettings::new(),
             self.initial_editor.take()?,
-        )
+        )?;
+        Some(window_size::TowerWindow::new(inner, WINDOW_SIZE))
     }
 
     fn activate(
