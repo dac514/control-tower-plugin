@@ -140,6 +140,9 @@ pub struct Model {
     pub echo_seconds: f32,
     /// The host tempo in beats per minute, for the notes of the dial.
     pub tempo: f32,
+    /// The length of the tape loop in seconds, while Loop is on. One pass of the loop lasts
+    /// `echo_seconds`.
+    pub loop_seconds: Option<f32>,
     /// The echo preset that the parameters match now, if any. Its key is lit.
     pub preset: Option<usize>,
     /// The language of the labels, the tips and the about dialogue.

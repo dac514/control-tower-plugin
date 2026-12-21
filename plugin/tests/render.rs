@@ -106,7 +106,8 @@ fn render_scenes() {
         set(&p.erase, true);
         set(&p.send, true);
     });
-    // The tape deck row: Sync at 140 BPM with x2, a loop held, and a loud echo.
+    // The tape deck row: Sync at 140 BPM with x2, a loop held, and a loud echo. The tape of the
+    // loop is 0.35 s, so its mark stands apart from the pointer.
     let deck = |p: &TowerParams| {
         set(&p.echo_sync, true);
         set(&p.echo_note, EchoNote::N8D);
@@ -117,7 +118,8 @@ fn render_scenes() {
         set(&p.echo_lo_cut, 400.0);
         set(&p.echo_hi_cut, 2500.0);
     };
-    let loud = Scene { readings: Readings { echo: 0.95, tempo: 140.0, ..levels }, ..quiet };
+    let loud = Readings { echo: 0.95, tempo: 140.0, tape: 0.35, ..levels };
+    let loud = Scene { readings: loud, ..quiet };
     render("deck", loud, deck);
     render("deck_150", Scene { scale: 1.5, ..loud }, deck);
     // Sync with a triplet at a slow tempo, and x2 in free time.
@@ -128,8 +130,34 @@ fn render_scenes() {
     });
     let ringing = Readings { echo: 0.6, ..quiet.readings };
     render("deck_x2", Scene { readings: ringing, ..quiet }, |p| set(&p.echo_x2, true));
+    // Sync and x2 with a half note at 127 BPM: the green note sits under the pointer at 1.89 s.
+    let groove = Readings { echo: 0.3, tempo: 127.0, ..quiet.readings };
+    render("deck_sync_x2", Scene { readings: groove, ..quiet }, |p| {
+        set(&p.echo_sync, true);
+        set(&p.echo_note, EchoNote::N2);
+        set(&p.echo_x2, true);
+    });
+
+    // Sync and x2 with a half note at 75 BPM: 3.2 s, still on the beat.
+    let dub = Readings { echo: 0.3, tempo: 75.0, ..quiet.readings };
+    let half_x2 = |p: &TowerParams| {
+        set(&p.echo_sync, true);
+        set(&p.echo_note, EchoNote::N2);
+        set(&p.echo_x2, true);
+    };
+    render("deck_sync_x2_75", Scene { readings: dub, ..quiet }, half_x2);
+    // The same at 50 BPM: 4.8 s does not fit. The pointer is pinned and the end stop is red.
+    let crawl = Readings { echo: 0.3, tempo: 50.0, ..quiet.readings };
+    render("deck_pinned", Scene { readings: crawl, ..quiet }, half_x2);
+    // 1/32 at 200 BPM is 38 ms, shorter than the dial: the note stands at the start.
+    let fast = Readings { echo: 0.3, tempo: 200.0, ..quiet.readings };
+    render("deck_short", Scene { readings: fast, ..quiet }, |p| {
+        set(&p.echo_sync, true);
+        set(&p.echo_note, EchoNote::N32);
+    });
 
     // The window in French, to see that every label fits.
+    render("deck_pinned_fr", Scene { readings: crawl, lang: Lang::Fr, ..quiet }, half_x2);
     render("default_fr", Scene { lang: Lang::Fr, ..quiet }, |_| {});
     render("deck_fr", Scene { lang: Lang::Fr, ..loud }, deck);
 
@@ -143,6 +171,9 @@ fn render_scenes() {
     // A tip: the mouse rests on the Loop key, then on the Mode knob in French.
     render("tip_loop", Scene { hover: Some((575.0, 314.0)), ..quiet }, |_| {});
     render("tip_mode_fr", Scene { hover: Some((880.0, 184.0)), lang: Lang::Fr, ..quiet }, |_| {});
+    // The tip of the dial while Loop is on: the time of one pass and the length of the tape.
+    render("tip_dial", Scene { hover: Some((900.0, 300.0)), ..loud }, deck);
+    render("tip_dial_fr", Scene { hover: Some((900.0, 300.0)), lang: Lang::Fr, ..loud }, deck);
     // The Siren held down: it is lit, and no tip lies over it.
     render("tip_held", Scene { hover: Some((1164.0, 184.0)), press: true, ..quiet }, |_| {});
 }

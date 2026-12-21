@@ -161,18 +161,19 @@ macro_rules! with_param {
     }};
 }
 
-/// What the window shows of the sound: the level of each way and of the echo, 0 to 1, and the
-/// host tempo in beats per minute.
+/// What the window shows of the sound: the level of each way and of the echo, 0 to 1, the host
+/// tempo in beats per minute, and the length of the tape loop in seconds, 0 while Loop is off.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Readings {
     pub meters: [f32; 5],
     pub echo: f32,
     pub tempo: f32,
+    pub tape: f32,
 }
 
 impl Default for Readings {
     fn default() -> Self {
-        Readings { meters: [0.0; 5], echo: 0.0, tempo: State::default().tempo as f32 }
+        Readings { meters: [0.0; 5], echo: 0.0, tempo: State::default().tempo as f32, tape: 0.0 }
     }
 }
 
@@ -186,6 +187,7 @@ pub fn model(params: &TowerParams, readings: Readings, lang: Lang) -> Model {
         echo_meter: readings.echo,
         echo_seconds: state.echo_seconds() as f32,
         tempo: readings.tempo,
+        loop_seconds: (readings.tape > 0.0).then_some(readings.tape),
         preset: presets::current(params),
         lang,
     }
@@ -266,8 +268,12 @@ impl TowerEditor {
         if !falling {
             (self.shown, self.echo_shown) = ([0.0; 5], 0.0);
         }
-        let readings =
-            Readings { meters: self.shown, echo: self.echo_shown, tempo: self.meters.tempo() };
+        let readings = Readings {
+            meters: self.shown,
+            echo: self.echo_shown,
+            tempo: self.meters.tempo(),
+            tape: self.meters.tape(),
+        };
         (readings, loud || falling)
     }
 }

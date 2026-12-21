@@ -17,8 +17,9 @@ pub enum Sound {
 /// Beat 1, 2 and 3 are indexes 0 to 2. Index 3 is Off.
 pub const BEAT_OFF: usize = 3;
 
-/// The longest echo, in seconds. The web app stops at 420 ms. x2 and Sync go further.
-pub const MAX_ECHO_SECONDS: f64 = 2.0;
+/// The longest echo, in seconds. The web app stops at 420 ms. x2 and Sync go further: 1/2 with
+/// x2 stays on the beat down to 60 BPM. A longer note is cut here, and the dial shows the cut.
+pub const MAX_ECHO_SECONDS: f64 = 4.0;
 
 /// The notes of Sync in beats, shortest first. T is a triplet and D is a dotted note.
 pub const NOTE_BEATS: [f64; 11] =
@@ -188,6 +189,8 @@ mod tests {
     #[test]
     fn a_long_note_at_a_slow_tempo_is_capped() {
         let s = State { sync: true, note: 10, tempo: 50.0, ..State::default() };
-        assert_eq!(s.echo_seconds(), MAX_ECHO_SECONDS);
+        assert!((s.echo_seconds() - 2.4).abs() < 1e-12, "1/2 at 50 BPM fits");
+        let s = State { double: true, ..s };
+        assert_eq!(s.echo_seconds(), MAX_ECHO_SECONDS, "1/2 with x2 at 50 BPM is 4.8 s");
     }
 }

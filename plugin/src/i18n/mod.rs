@@ -133,6 +133,8 @@ pub struct Tips {
     pub tape_loop: Tip,
     pub reverse: Tip,
     pub dial: Tip,
+    /// The tape of a loop, in the value of the dial tip: "Loop 945 ms, tape 420 ms".
+    pub tape: &'static str,
     /// How to turn a knob, under the tip of each knob.
     pub turn: &'static str,
     /// How to move the fader, under its tip.

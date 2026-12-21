@@ -17,7 +17,7 @@ use super::paint::{
 use super::theme::{self, BG, FG, GREEN, MUTED, RED, black, fg, fg_dark, mix, pu, white};
 use super::{Action, Control, Model};
 use crate::i18n::{Strings, Tip};
-use control_tower_core::state::{MAX_ECHO_SECONDS, NOTE_BEATS, NOTE_NAMES};
+use control_tower_core::state::{MAX_ECHO_SECONDS, NOTE_BEATS, NOTE_NAMES, echo_seconds};
 use egui::{
     Align2, Color32, Painter, Pos2, Rect, Response, RichText, Sense, Stroke, Ui, pos2, vec2,
 };
@@ -874,29 +874,53 @@ pub fn flat_key(
 /// The shortest time on the dial, in seconds. The longest is `MAX_ECHO_SECONDS`.
 const DIAL_FROM: f32 = 0.04;
 /// The marks of the dial that carry a number, in seconds.
-const DIAL_NUMBERS: [(f32, &str); 6] =
-    [(0.05, "50"), (0.1, "100"), (0.2, "200"), (0.5, "500"), (1.0, "1 s"), (2.0, "2 s")];
+const DIAL_NUMBERS: [(f32, &str); 7] = [
+    (0.05, "50"),
+    (0.1, "100"),
+    (0.2, "200"),
+    (0.5, "500"),
+    (1.0, "1 s"),
+    (2.0, "2 s"),
+    (4.0, "4 s"),
+];
 /// The small marks of the dial, in seconds.
-const DIAL_MARKS: [f32; 12] = [0.04, 0.06, 0.07, 0.08, 0.09, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9, 1.5];
+const DIAL_MARKS: [f32; 13] =
+    [0.04, 0.06, 0.07, 0.08, 0.09, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9, 1.5, 3.0];
 /// The notes with a name on the dial. The triplets and dotted notes between them get a mark.
 const DIAL_NOTES: [usize; 5] = [0, 2, 5, 8, 10];
 
+/// An echo time as the dial reads it: "843 ms" below one second, "1.89 s" from one second.
+fn time_text(seconds: f32) -> String {
+    if seconds < 0.9995 { format!("{:.0} ms", seconds * 1000.0) } else { format!("{seconds:.2} s") }
+}
+
 /// The tuner dial of the echo: a long black glass, as on a receiver. A red pointer stands at the
-/// real echo time, on a scale from 40 ms to 2 s. The notes are marked where the host tempo puts
-/// them. A row of ticks shows the echo level.
+/// real echo time, on a scale from 40 ms to 4 s, and the readout at the top left gives its value.
+/// The notes are marked where the host tempo and x2 put them, so the chosen note sits under the
+/// pointer. A row of ticks shows the echo level.
 ///
-/// Nothing on the dial appears or goes away. The notes and the tempo are dark grey while Sync is
-/// off. With Sync on they are bright, and the chosen note is green.
+/// Free time and Sync are the two bands of the tuner, each with its own scale. The band in use
+/// is lit, and the other one is dark grey. On the lit scale, a rail and two end stops show the
+/// reach of the fader, and the marks past the reach are dark grey too. A note longer than the
+/// dial pins the pointer at the end: its end stop turns red, because the echo is cut there.
+///
+/// Nothing on the dial appears or goes away. A tape mark stays at the length of the loop while
+/// Loop is on, and the pointer shows how long one pass lasts. While Loop is off, the mark hides
+/// under the pointer.
 pub fn dial(ui: &Ui, rect: Rect, model: &Model, ink: Color32) {
     let strings = model.lang.strings();
     let glass = ui.interact(rect, ui.make_persistent_id("dial"), Sense::hover());
     if tip_allowed(ui, &glass) {
         glass.on_hover_ui(|ui| {
-            let seconds = model.echo_seconds;
-            let value = if seconds < 1.0 {
-                format!("{:.0} ms", seconds * 1000.0)
-            } else {
-                format!("{seconds:.2} s")
+            let value = match model.loop_seconds {
+                Some(tape) => format!(
+                    "{} {}, {} {}",
+                    strings.labels.tape_loop,
+                    time_text(model.echo_seconds),
+                    strings.tips.tape,
+                    time_text(tape)
+                ),
+                None => time_text(model.echo_seconds),
             };
             let tip = &strings.tips.dial;
             let (value, text) = (Some(value.as_str()), Some(tip.text));
@@ -907,15 +931,37 @@ pub fn dial(ui: &Ui, rect: Rect, model: &Model, ink: Color32) {
     let left = rect.left() + pu(72.0);
     let right = rect.right() - pu(24.0);
     let y = |units: f32| rect.top() + pu(units);
-    let octaves = (MAX_ECHO_SECONDS as f32 / DIAL_FROM).log2();
+    let max = MAX_ECHO_SECONDS as f32;
+    let octaves = (max / DIAL_FROM).log2();
     let x_of = |seconds: f32| {
         left + ((seconds / DIAL_FROM).log2() / octaves).clamp(0.0, 1.0) * (right - left)
     };
     let font = egui::FontId::new(pu(12.0), theme::medium());
     let dim = fade(FG, 0.5);
+    // The band in use is bright: its readout or tempo, its names, its long marks and its rail.
+    // The other band is dark grey. Both bands use the same inks, so they look the same when lit.
+    let unlit = fade(FG, 0.22);
+    let sync = model.values[Control::Sync.index()] > 0.5;
+    let double = model.values[Control::Double.index()] > 0.5;
+    let stretch = if double { 2.0 } else { 1.0 };
+    let chosen = (model.values[Control::EchoNote.index()] * 10.0).round() as usize;
+    let seconds_of = |i: usize| stretch * (NOTE_BEATS[i] * 60.0) as f32 / model.tempo.max(20.0);
+
+    // The reach of the fader in the band in use, inside the dial. A note past an end pins the
+    // pointer there. Past the long end the echo is cut, so that end stop is red.
+    let (from, to) = if sync {
+        (seconds_of(0), seconds_of(NOTE_BEATS.len() - 1))
+    } else {
+        (stretch * echo_seconds(0.0) as f32, stretch * echo_seconds(1.0) as f32)
+    };
+    let (from, to) = (from.clamp(DIAL_FROM, max), to.clamp(DIAL_FROM, max));
+    let reached = |seconds: f32| (from * 0.999..=to * 1.001).contains(&seconds);
+    let wanted = seconds_of(chosen);
+    let cut = sync && wanted > max;
 
     // The glass and the scale of the echo time.
-    cached(ui, "dial-glass", (ink, place), |painter| {
+    let reach_key = (from.to_bits(), to.to_bits());
+    cached(ui, "dial-glass", (ink, sync, reach_key, place), |painter| {
         // The recess of `.tower-slot`, the face of the preamp, and the inner shadow of a switch.
         painter.rect_filled(rect.translate(vec2(0.0, 2.0)), 4.0, white(0.55));
         painter.rect_filled(rect.expand(1.0), 5.0, theme::alpha(ink, 0.45));
@@ -934,13 +980,34 @@ pub fn dial(ui: &Ui, rect: Rect, model: &Model, ink: Color32) {
         painter.rect_stroke(rect, 4.0, Stroke::new(1.0, white(0.12)), egui::StrokeKind::Inside);
         for seconds in DIAL_MARKS {
             let x = x_of(seconds);
-            painter.line_segment([pos2(x, y(30.0)), pos2(x, y(36.0))], Stroke::new(1.5, dim));
+            let colour = if !sync && reached(seconds) { dim } else { unlit };
+            painter.line_segment([pos2(x, y(30.0)), pos2(x, y(36.0))], Stroke::new(1.5, colour));
         }
         for (seconds, _) in DIAL_NUMBERS {
             let x = x_of(seconds);
-            painter.line_segment([pos2(x, y(25.0)), pos2(x, y(36.0))], Stroke::new(1.5, FG));
+            let colour = if !sync && reached(seconds) { FG } else { unlit };
+            painter.line_segment([pos2(x, y(25.0)), pos2(x, y(36.0))], Stroke::new(1.5, colour));
         }
     });
+
+    // The rails: the base line of each scale, lit across the reach of the band in use, with an
+    // end stop just past each end, where the pointer rests at the end of its travel.
+    cached(ui, "dial-rail", (sync, reach_key, cut, place), |painter| {
+        let (ms_rail, note_rail) = (y(36.0), y(40.0));
+        for rail in [ms_rail, note_rail] {
+            painter.line_segment([pos2(left, rail), pos2(right, rail)], Stroke::new(1.0, unlit));
+        }
+        let rail = if sync { note_rail } else { ms_rail };
+        let (a, b) = (x_of(from), x_of(to));
+        painter.line_segment([pos2(a, rail), pos2(b, rail)], Stroke::new(1.5, FG));
+        let stop = pu(3.0);
+        for (x, colour) in [(a - stop, FG), (b + stop, if cut { RED } else { FG })] {
+            let bar = Rect::from_center_size(pos2(x, rail), vec2(2.0, pu(7.0)));
+            painter.rect_filled(bar, 1.0, colour);
+        }
+    });
+
+    // The readout: the real echo time, lit with the free band. Red while a note is cut.
     let painter = ui.painter();
     let legend = |row: f32, text: &str, colour: Color32| {
         painter.text(
@@ -951,20 +1018,29 @@ pub fn dial(ui: &Ui, rect: Rect, model: &Model, ink: Color32) {
             colour,
         );
     };
-    legend(15.0, "ms", dim);
+    let readout = if cut {
+        RED
+    } else if sync {
+        unlit
+    } else {
+        FG
+    };
+    legend(15.0, &time_text(model.echo_seconds), readout);
     for (seconds, text) in DIAL_NUMBERS {
-        painter.text(pos2(x_of(seconds), y(15.0)), Align2::CENTER_CENTER, text, font.clone(), FG);
+        let at = pos2(x_of(seconds), y(15.0));
+        let colour = if !sync && reached(seconds) { FG } else { unlit };
+        painter.text(at, Align2::CENTER_CENTER, text, font.clone(), colour);
     }
 
-    // The notes, where the tempo puts them: dark while Sync is off, bright while it is on.
-    let sync = model.values[Control::Sync.index()] > 0.5;
-    let note_ink = fade(FG, if sync { 0.8 } else { 0.22 });
-    let chosen = (model.values[Control::EchoNote.index()] * 10.0).round() as usize;
-    let seconds_of = |i: usize| (NOTE_BEATS[i] * 60.0) as f32 / model.tempo.max(20.0);
-    let on_dial = |i: usize| (DIAL_FROM..=MAX_ECHO_SECONDS as f32).contains(&seconds_of(i));
+    // The notes, where the tempo and x2 put them: dark while Sync is off, bright while it is on.
+    // A chosen note past an end of the dial stands at that end, with its name.
+    let note_ink = if sync { FG } else { unlit };
+    let on_dial = |i: usize| (DIAL_FROM..=max).contains(&seconds_of(i));
+    let pinned = sync && !on_dial(chosen);
     let colour_of = |i: usize| if sync && i == chosen { GREEN } else { note_ink };
-    cached(ui, "dial-notes", (model.tempo.to_bits(), sync, chosen, place), |painter| {
-        for i in (0..NOTE_BEATS.len()).filter(|&i| on_dial(i)) {
+    let key = (model.tempo.to_bits(), sync, chosen, double, place);
+    cached(ui, "dial-notes", key, |painter| {
+        for i in (0..NOTE_BEATS.len()).filter(|&i| on_dial(i) || (pinned && i == chosen)) {
             let x = x_of(seconds_of(i));
             let long = DIAL_NOTES.contains(&i) || (sync && i == chosen);
             let bottom = if long { 47.0 } else { 44.0 };
@@ -973,8 +1049,10 @@ pub fn dial(ui: &Ui, rect: Rect, model: &Model, ink: Color32) {
         }
     });
     legend(57.0, &format!("{:.0} BPM", model.tempo), note_ink);
-    for i in DIAL_NOTES.into_iter().filter(|&i| on_dial(i)) {
-        let at = pos2(x_of(seconds_of(i)), y(57.0));
+    let named = |i: usize| (on_dial(i) && DIAL_NOTES.contains(&i)) || (pinned && i == chosen);
+    for i in (0..NOTE_BEATS.len()).filter(|&i| named(i)) {
+        // A name near the start stays clear of the tempo.
+        let at = pos2(x_of(seconds_of(i)).max(left + pu(11.0)), y(57.0));
         painter.text(at, Align2::CENTER_CENTER, NOTE_NAMES[i], font.clone(), colour_of(i));
     }
 
@@ -998,6 +1076,15 @@ pub fn dial(ui: &Ui, rect: Rect, model: &Model, ink: Color32) {
             };
             painter.rect_filled(tick, thick / 2.0, colour);
         }
+    });
+
+    // The tape mark: a faint copy of the pointer at the length of the loop. While Loop is off,
+    // it is unlit and lies under the pointer.
+    let tape = model.loop_seconds.unwrap_or(model.echo_seconds);
+    let (x, lit) = (x_of(tape), model.loop_seconds.is_some());
+    cached(ui, "dial-tape", (x.to_bits(), lit, place), |painter| {
+        let mark = Rect::from_min_max(pos2(x - 1.0, y(24.0)), pos2(x + 1.0, y(36.0)));
+        painter.rect_filled(mark, 1.0, if lit { theme::alpha(RED, 0.45) } else { white(0.16) });
     });
 
     // The pointer, lit as a switch is. It stops above the names of the notes.

@@ -50,7 +50,7 @@ pub fn crash_samples() -> Vec<Sample> {
 }
 
 /// What the window shows of the sound, from the audio thread: the peak of each band, the peak of
-/// the echo and the host tempo. Each value holds the bits of a positive f32, which sort as the
+/// the echo, the host tempo and the length of the tape loop. Each value holds the bits of a positive f32, which sort as the
 /// numbers do.
 ///
 /// The window draws only while something moves. `drawing` says that it draws its 30 frames a
@@ -60,6 +60,8 @@ pub struct Meters {
     bands: [AtomicU32; 5],
     echo: AtomicU32,
     tempo: AtomicU32,
+    /// The length of the tape loop in seconds, or 0 while Loop is off.
+    tape: AtomicU32,
     drawing: AtomicBool,
 }
 
@@ -75,18 +77,20 @@ impl Default for Meters {
             bands: Default::default(),
             echo: AtomicU32::new(0),
             tempo: AtomicU32::new((State::default().tempo as f32).to_bits()),
+            tape: AtomicU32::new(0),
             drawing: AtomicBool::new(false),
         }
     }
 }
 
 impl Meters {
-    fn store_max(&self, peaks: [f32; 5], echo: f32, tempo: f64) {
+    fn store_max(&self, peaks: [f32; 5], echo: f32, tempo: f64, tape: f32) {
         for (m, p) in self.bands.iter().zip(peaks) {
             m.fetch_max(p.max(0.0).to_bits(), Ordering::Relaxed);
         }
         self.echo.fetch_max(echo.max(0.0).to_bits(), Ordering::Relaxed);
         self.tempo.store((tempo as f32).to_bits(), Ordering::Relaxed);
+        self.tape.store(tape.to_bits(), Ordering::Relaxed);
     }
 
     /// The window says whether it goes on drawing or goes to rest.
@@ -112,6 +116,11 @@ impl Meters {
     /// The host tempo, in beats per minute.
     pub fn tempo(&self) -> f32 {
         f32::from_bits(self.tempo.load(Ordering::Relaxed))
+    }
+
+    /// The length of the tape loop in seconds, or 0 while Loop is off.
+    pub fn tape(&self) -> f32 {
+        f32::from_bits(self.tape.load(Ordering::Relaxed))
     }
 }
 
@@ -211,12 +220,13 @@ impl Plugin for ControlTower {
         engine.set_state(&State { tempo: self.tempo, ..self.params.to_state() });
         engine.process(buffer.as_slice());
         let (peaks, echo) = (engine.take_meters(), engine.take_echo_meter());
-        let tempo_moved = self.meters.tempo() != self.tempo as f32;
-        self.meters.store_max(peaks, echo, self.tempo);
+        let tape = engine.loop_seconds().unwrap_or(0.0) as f32;
+        let dial_moved = self.meters.tempo() != self.tempo as f32 || self.meters.tape() != tape;
+        self.meters.store_max(peaks, echo, self.tempo, tape);
         // The window rests while nothing moves. Wake it when a meter has something to show, or
-        // when the dial must follow a new tempo. The notifier is one atomic flag.
+        // when the dial must follow a new tempo or a new loop. The notifier is one atomic flag.
         let loud = peaks.iter().any(|peak| *peak >= WAKE_BAND) || echo >= WAKE_ECHO;
-        if tempo_moved || (loud && self.meters.wake()) {
+        if dial_moved || (loud && self.meters.wake()) {
             self.repaint_notifier.request_repaint();
         }
         // Control Tower is a sound source too. A host that put it to sleep in a quiet moment

@@ -35,28 +35,23 @@ pub const STRINGS: Strings = Strings {
     tips: Tips {
         ways: Tip {
             name: "{way}",
-            text: "One of five parts of the sound, from lowest to highest. Turn it up or down by \
-                   up to 12 dB. The marks around the knob show how loud that part is.",
+            text: "One part of the sound, from low to high. Raise or lower it. The ring of marks \
+                   shows its level.",
         },
         kill: Tip {
             name: "Kill {way}",
-            text: "Tap to cut that part, and tap again to bring it back. Hold to cut only while \
-                   you hold.",
+            text: "Tap to mute this part. Tap again to hear it. Hold to mute it for a moment.",
         },
         growl: Tip { name: "Growl", text: "Adds grit to Sub and Bass." },
-        sweep: Tip {
-            name: "Sweep",
-            text: "Cuts the low end step by step, from 70 Hz up to 7.5 kHz. All the way left is \
-                   off.",
-        },
+        sweep: Tip { name: "Sweep", text: "Cuts the bass, step by step. Far left is off." },
         echo_send: Tip {
             name: "Echo",
             text: "How much of the music goes into the echo while Send is on.",
         },
         send: Tip {
             name: "Send",
-            text: "Tap to send the music into the echo, and tap again to stop. Hold to catch one \
-                   word. The repeats ring out.",
+            text: "Tap to send the music into the echo. Tap again to stop. Hold to catch one \
+                   word.",
         },
         repeat: Tip {
             name: "Repeat",
@@ -64,12 +59,11 @@ pub const STRINGS: Strings = Strings {
         },
         echo_time: Tip {
             name: "Echo Time",
-            text: "The gap between repeats. Move it while the echo rings, and the pitch bends.",
+            text: "The gap between repeats. Move it while the echo rings to bend the pitch.",
         },
         echo_note: Tip {
             name: "Echo Time",
-            text: "The note that sets the gap between repeats, from 1/32 to 1/2. T is a triplet \
-                   and D is a dotted note.",
+            text: "The note for the gap between repeats. T is a triplet. D is a dotted note.",
         },
         erase: Tip { name: "Erase", text: "Hold to wipe the repeats." },
         echo_level: Tip { name: "Echo Level", text: "How loud the echo and the crash are." },
@@ -78,8 +72,7 @@ pub const STRINGS: Strings = Strings {
         mode: Tip { name: "Mode", text: "The shape of the siren: Wail, Pulse, Two Tone or Fall." },
         beat: Tip {
             name: "Beat",
-            text: "How fast the siren moves: 1, 2 or 3. Off holds one note, and Fall sinks once. \
-                   Off also stops the wobble of the drum.",
+            text: "How fast the siren moves. Off holds one note and stops the drum wobble.",
         },
         siren_level: Tip { name: "Siren Level", text: "How loud the siren and the drum are." },
         siren_echo: Tip {
@@ -87,53 +80,39 @@ pub const STRINGS: Strings = Strings {
             text: "How much of the siren and the drum goes into the echo.",
         },
         siren: Tip { name: "Siren", text: "Hold to sound the siren." },
-        drum: Tip {
-            name: "Drum",
-            text: "Tap for one hit. Hold to roll. You can play it over the siren.",
-        },
+        drum: Tip { name: "Drum", text: "Tap for one hit. Hold for a roll." },
         drive: Tip {
             name: "Drive",
-            text: "Pushes the sound harder into the echo, by up to 18 dB. The echo comes back \
-                   louder and dirtier.",
+            text: "Pushes the sound into the echo. The echo gets louder and dirtier.",
         },
         lo_cut: Tip {
             name: "Lo Cut",
-            text: "Cuts the low end of each repeat. Turn it up for the dub echo: every repeat \
-                   gets thinner and climbs.",
+            text: "Cuts the bass of each repeat. Raise it for a dub echo that climbs.",
         },
         hi_cut: Tip {
             name: "Hi Cut",
-            text: "Cuts the top of each repeat. Turn it down for a dull echo that sinks behind \
-                   the music.",
+            text: "Cuts the treble of each repeat. Lower it for a dark echo.",
         },
-        double: Tip {
-            name: "\u{d7}2",
-            text: "Doubles the echo time, up to 840 ms. The echo also gets darker.",
-        },
+        double: Tip { name: "\u{d7}2", text: "Doubles the echo time. The echo also gets darker." },
         sync: Tip {
             name: "Sync",
-            text: "Takes the echo time from the tempo of the host. The Echo Time fader then \
-                   picks a note.",
+            text: "Locks the echo to the tempo. The fader then picks a note.",
         },
         tape_loop: Tip {
             name: "Loop",
-            text: "Holds what is in the echo, like a tape loop. Tap to turn it on or off, or \
-                   hold to loop only while you hold. Echo Time changes the speed of the loop, \
-                   and Erase wipes the part that plays.",
+            text: "Freezes the echo into a loop. Tap it, or hold it. Echo Time changes the speed. \
+                   Erase wipes the loop.",
         },
-        reverse: Tip {
-            name: "Reverse",
-            text: "Plays the echo backwards. Tap to turn it on or off, or hold to reverse only \
-                   while you hold.",
-        },
+        reverse: Tip { name: "Reverse", text: "Plays the echo backwards. Tap it, or hold it." },
         dial: Tip {
             name: "Echo Time",
-            text: "The red pointer shows the real echo time, from 40 ms to 2 s. The marks below \
-                   it show where the tempo puts the notes. The row of ticks shows how loud the \
-                   echo is.",
+            text: "The red line is your echo time. The lit rail shows how far the fader goes. A \
+                   red time means the note is too long, so the echo stops at 4\u{a0}s. With Loop \
+                   on, the faint red mark shows the tape length.",
         },
-        turn: "Drag up or right to turn it up. Double-click puts it back.",
-        slide: "Drag the cap, or click on the scale. Double-click puts it back.",
+        tape: "tape",
+        turn: "Drag up to raise it. Double-click to reset.",
+        slide: "Drag the cap, or click the scale. Double-click to reset.",
         about: "About Control Tower",
     },
     presets: [

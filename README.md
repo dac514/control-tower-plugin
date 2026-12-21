@@ -57,7 +57,8 @@ This row belongs to the echo. It takes its ideas from the bucket-brigade delay u
 - **x2** doubles the echo time, up to 840 ms. The echo also gets darker, because the Hi Cut
   frequency is halved.
 - **Sync** takes the echo time from the tempo of the host. The Echo Time fader then picks a note,
-  from 1/32 to 1/2. T is a triplet and D is a dotted note. The echo time stops at 2 seconds.
+  from 1/32 to 1/2. T is a triplet and D is a dotted note. The echo time stops at 4 seconds, so
+  1/2 with x2 stays on the beat down to 60 BPM.
 - **Loop** holds what is in the echo, like a tape loop. Tap it to turn it on or off, or hold it
   to loop only while you hold.
   - While Loop is on, no new sound enters the echo, and Repeat has no effect.
@@ -73,9 +74,17 @@ This row belongs to the echo. It takes its ideas from the bucket-brigade delay u
     tape does.
   - In Reverse, a move of Echo Time does not bend the pitch. The new time starts with the next
     stretch.
-- The **dial** shows the real echo time with a red pointer, on a scale from 40 ms to 2 s. It
-  marks the notes where the tempo puts them. The marks are dark while Sync is off. With Sync on
-  they are bright, and the chosen note is green. The row of ticks shows how loud the echo is.
+- The **dial** reads like a radio tuner. A red pointer shows the real echo time on a scale from
+  40 ms to 4 s, and the readout at the top left gives its value.
+  - Free time and Sync are its two bands. The ms scale is lit in free time, and the notes are lit
+    with Sync. The notes stand where the tempo and x2 put them, and the chosen note is green.
+  - A lit rail with an end stop at each end shows how far the fader reaches. In free time that
+    is 40 to 420 ms, or 80 to 840 ms with x2.
+  - A note longer than 4 s pins the pointer at the end. The end stop and the readout turn red,
+    because the echo is cut to 4 s.
+  - While Loop is on, a faint red mark stays at the length of the tape. The pointer shows how
+    long one pass of the loop lasts.
+  - The row of ticks shows how loud the echo is.
 
 **Presets**
 
