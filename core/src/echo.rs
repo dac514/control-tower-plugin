@@ -8,7 +8,7 @@
 //! The tape deck row is not in the web app. Drive is a gain on the input, so the sound hits the
 //! soft clip harder and comes back louder and dirtier. Lo Cut and Hi Cut move the two filters of
 //! the loop. Each repeat passes them again, so with a high Lo Cut every repeat is thinner than the
-//! one before. The time can reach 2 seconds. Loop stops the recording and sends
+//! one before. The time can reach 4 seconds. Loop stops the recording and sends
 //! a play head round the last stretch of the delay line, like a tape loop. Reverse plays the echo
 //! backwards: each stretch of one echo time comes back turned round, one stretch later, and a
 //! tape loop runs the other way. With Drive at 0, the filters at 150 Hz and 4.8 kHz, and Loop and
@@ -359,6 +359,13 @@ impl Echo {
                 self.feedback.set_target_at(fade, if ringing { now + 8.0 } else { now }, 1.0);
             }
         }
+    }
+
+    /// The length of the tape loop in seconds, while Loop is on. One pass of the loop lasts the
+    /// echo time, so the ratio of the two is the speed of the play head.
+    pub fn loop_seconds(&self) -> Option<f64> {
+        let looping = self.last.is_some_and(|s| s.looping);
+        self.tape.filter(|_| looping).map(|tape| tape.len / self.sample_rate)
     }
 
     /// The tape between the end of a loop and the newest sample, in whole samples.
@@ -765,6 +772,19 @@ mod tests {
         let (before, after) = (pitch(span(&out, 1.2, 1.9)), pitch(span(&out, 4.0, 6.0)));
         assert!((before - 100.0).abs() < 1.0, "{before} Hz");
         assert!((after - 50.0).abs() < 1.0, "{after} Hz");
+    }
+
+    #[test]
+    fn a_loop_keeps_the_length_of_its_tape() {
+        let mut e = Echo::new(SR);
+        e.update(Settings { repeat: 0.3, ..settings(0.42) }, 0.0);
+        assert_eq!(e.loop_seconds(), None);
+        let changes = [(1.0, looping(0.42)), (2.0, looping(0.8))];
+        play(&mut e, 100.0, 1.0, 3.0, &changes);
+        let tape = e.loop_seconds().expect("Loop is on");
+        assert!((tape - 0.42).abs() < 1e-9, "the tape is {tape} s");
+        e.update(Settings { repeat: 0.3, ..settings(0.8) }, 3.0);
+        assert_eq!(e.loop_seconds(), None, "Loop is off while the tape fades out");
     }
 
     #[test]

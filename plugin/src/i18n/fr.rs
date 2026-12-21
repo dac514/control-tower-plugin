@@ -39,20 +39,18 @@ pub const STRINGS: Strings = Strings {
     tips: Tips {
         ways: Tip {
             name: "{way}",
-            text: "Une des cinq parties du son, de la plus grave à la plus aiguë. Montez-la ou \
-                   baissez-la, jusqu’à 12 dB. Les repères autour du bouton montrent le volume de \
-                   cette partie.",
+            text: "Une partie du son, du grave à l’aigu. Montez-la ou baissez-la. Les repères \
+                   autour montrent son niveau.",
         },
         kill: Tip {
             name: "Kill {way}",
-            text: "Cliquez pour couper cette partie, cliquez encore pour la remettre. Maintenez \
-                   pour ne la couper que pendant l’appui.",
+            text: "Cliquez pour couper cette partie. Cliquez encore pour la remettre. Maintenez \
+                   pour la couper un instant.",
         },
         growl: Tip { name: "Grain", text: "Ajoute du grain à Sub et Bass." },
         sweep: Tip {
             name: "Balayage",
-            text: "Coupe le grave cran par cran, de 70 Hz à 7,5 kHz. Tout à gauche, il est à \
-                   l’arrêt.",
+            text: "Coupe le grave, cran par cran. Tout à gauche, il est à l’arrêt.",
         },
         echo_send: Tip {
             name: "Écho",
@@ -60,8 +58,8 @@ pub const STRINGS: Strings = Strings {
         },
         send: Tip {
             name: "Envoi",
-            text: "Cliquez pour envoyer la musique dans l’écho, cliquez encore pour arrêter. \
-                   Maintenez pour attraper un seul mot. Les répétitions continuent de sonner.",
+            text: "Cliquez pour envoyer la musique dans l’écho. Cliquez encore pour arrêter. \
+                   Maintenez pour attraper un seul mot.",
         },
         repeat: Tip {
             name: "Répétition",
@@ -69,13 +67,13 @@ pub const STRINGS: Strings = Strings {
         },
         echo_time: Tip {
             name: "Temps d’écho",
-            text: "L’écart entre les répétitions. Bougez-le pendant que l’écho sonne et la \
-                   hauteur du son se tord.",
+            text: "L’écart entre les répétitions. Bougez-le pendant que l’écho sonne pour tordre \
+                   le son.",
         },
         echo_note: Tip {
             name: "Temps d’écho",
-            text: "La note qui règle l’écart entre les répétitions, de 1/32 à 1/2. T est un \
-                   triolet et D une note pointée.",
+            text: "La note de l’écart entre les répétitions. T est un triolet. D est une note \
+                   pointée.",
         },
         erase: Tip { name: "Effacer", text: "Maintenez pour effacer les répétitions." },
         echo_level: Tip {
@@ -91,8 +89,7 @@ pub const STRINGS: Strings = Strings {
         },
         beat: Tip {
             name: "Rythme",
-            text: "La vitesse de la sirène\u{a0}: 1, 2 ou 3. Sur Arrêt, elle tient une seule \
-                   note (Descente descend une seule fois) et le tambour n’ondule plus.",
+            text: "La vitesse de la sirène. Arrêt tient une seule note et calme le tambour.",
         },
         siren_level: Tip {
             name: "Niveau de la sirène",
@@ -103,57 +100,45 @@ pub const STRINGS: Strings = Strings {
             text: "La quantité de sirène et de tambour envoyée dans l’écho.",
         },
         siren: Tip { name: "Sirène", text: "Maintenez pour faire sonner la sirène." },
-        drum: Tip {
-            name: "Tambour",
-            text: "Cliquez pour un coup. Maintenez pour un roulement. Vous pouvez le jouer \
-                   par-dessus la sirène.",
-        },
+        drum: Tip { name: "Tambour", text: "Cliquez pour un coup. Maintenez pour un roulement." },
         drive: Tip {
             name: "Saturation",
-            text: "Pousse le son plus fort dans l’écho, jusqu’à 18 dB. L’écho revient plus fort \
-                   et plus sale.",
+            text: "Pousse le son dans l’écho. L’écho revient plus fort et plus sale.",
         },
         lo_cut: Tip {
             name: "Coupe-bas",
-            text: "Coupe le grave de chaque répétition. Montez-le pour l’écho dub\u{a0}: chaque \
-                   répétition devient plus mince et semble monter.",
+            text: "Coupe le grave de chaque répétition. Montez-le pour un écho dub qui monte.",
         },
         hi_cut: Tip {
             name: "Coupe-haut",
-            text: "Coupe l’aigu de chaque répétition. Baissez-le pour un écho sourd qui reste \
-                   derrière la musique.",
+            text: "Coupe l’aigu de chaque répétition. Baissez-le pour un écho sombre.",
         },
         double: Tip {
             name: "\u{d7}2",
-            text: "Double le temps d’écho, jusqu’à 840 ms. L’écho devient aussi plus sombre.",
+            text: "Double le temps d’écho. L’écho devient aussi plus sombre.",
         },
         sync: Tip {
             name: "Sync",
-            text: "Prend le temps d’écho sur le tempo de l’hôte. Le curseur Temps d’écho \
-                   choisit alors une note.",
+            text: "Cale l’écho sur le tempo. Le curseur choisit alors une note.",
         },
         tape_loop: Tip {
             name: "Boucle",
-            text: "Garde ce qui est dans l’écho, comme une boucle de bande. Cliquez pour \
-                   l’activer ou l’arrêter, ou maintenez pour ne boucler que pendant l’appui. \
-                   Temps d’écho change la vitesse de la boucle, et Effacer efface la partie qui \
-                   joue.",
+            text: "Fige l’écho en boucle. Cliquez, ou maintenez. Temps d’écho change la vitesse. \
+                   Effacer vide la boucle.",
         },
         reverse: Tip {
-            name: "Inverse",
-            text: "Joue l’écho à l’envers. Cliquez pour l’activer ou l’arrêter, ou maintenez \
-                   pour n’inverser que pendant l’appui.",
+            name: "Inverse", text: "Joue l’écho à l’envers. Cliquez, ou maintenez."
         },
         dial: Tip {
             name: "Temps d’écho",
-            text: "L’aiguille rouge montre le temps d’écho réel, de 40 ms à 2 s. Les repères du \
-                   dessous montrent où le tempo place les notes. La rangée de traits montre le \
-                   volume de l’écho.",
+            text: "La ligne rouge est votre temps d’écho. Le rail allumé montre jusqu’où va le \
+                   curseur. Un temps rouge veut dire que la note est trop longue\u{a0}: l’écho \
+                   s’arrête à 4\u{a0}s. Avec Boucle, le repère rouge pâle montre la longueur de \
+                   la bande.",
         },
-        turn: "Faites glisser vers le haut ou la droite pour augmenter. Un double-clic le remet \
-               à sa place.",
-        slide: "Faites glisser le curseur, ou cliquez sur l’échelle. Un double-clic le remet à \
-                sa place.",
+        tape: "bande",
+        turn: "Faites glisser vers le haut pour augmenter. Double-clic pour revenir.",
+        slide: "Faites glisser le curseur, ou cliquez sur l’échelle. Double-clic pour revenir.",
         about: "À propos de Control Tower",
     },
     presets: [

@@ -267,6 +267,11 @@ impl Engine {
         std::mem::take(&mut self.echo_meter)
     }
 
+    /// The length of the tape loop in seconds, while Loop is on.
+    pub fn loop_seconds(&self) -> Option<f64> {
+        self.echo.loop_seconds()
+    }
+
     /// Stop every sound, and clear the filters and the echo.
     pub fn reset(&mut self) {
         self.crossover.reset();
