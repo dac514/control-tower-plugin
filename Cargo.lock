@@ -422,6 +422,7 @@ dependencies = [
  "nice-plug-egui",
  "resvg",
  "sys-locale",
+ "x11rb",
 ]
 
 [[package]]
