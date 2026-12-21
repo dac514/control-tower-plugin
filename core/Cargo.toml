@@ -1,6 +1,6 @@
 [package]
 name = "control-tower-core"
-version = "0.1.0"
+version = "0.2.0"
 description = "The sound engine of Control Tower, with no plugin code"
 edition.workspace = true
 rust-version.workspace = true

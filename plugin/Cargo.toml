@@ -1,6 +1,6 @@
 [package]
 name = "control-tower"
-version = "0.1.0"
+version = "0.2.0"
 description = "Control Tower, the dub sound system mixer of Talawa.fm, as a CLAP and VST3 effect"
 edition.workspace = true
 rust-version.workspace = true
